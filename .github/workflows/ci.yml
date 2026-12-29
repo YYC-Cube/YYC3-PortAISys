@@ -17,9 +17,9 @@ jobs:
     name: 代码质量检查
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
@@ -28,32 +28,36 @@ jobs:
       - run: pnpm typecheck
 
   build:
+    # vite 8（rolldown）原生二进制需 AVX2，NAS N5095 无 AVX → SIGILL；只在 GitHub 侧跑
+    if: github.server_url == 'https://github.com'
     name: 构建验证
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vite build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: build-artifacts
           path: dist/
           retention-days: 7
 
   test-unit:
+    # vite 8（rolldown）原生二进制需 AVX2，NAS N5095 无 AVX → SIGILL；只在 GitHub 侧跑
+    if: github.server_url == 'https://github.com'
     name: 单元测试
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
@@ -67,13 +71,15 @@ jobs:
           fail_ci_if_error: false
 
   test-integration:
+    # vite 8（rolldown）原生二进制需 AVX2，NAS N5095 无 AVX → SIGILL；只在 GitHub 侧跑
+    if: github.server_url == 'https://github.com'
     name: 集成测试
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
@@ -89,9 +95,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
@@ -99,7 +105,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps
       - run: pnpm exec playwright test
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: e2e-test-report
@@ -108,19 +114,21 @@ jobs:
           if-no-files-found: ignore
 
   test-performance:
+    # vite 8（rolldown）原生二进制需 AVX2，NAS N5095 无 AVX → SIGILL；只在 GitHub 侧跑
+    if: github.server_url == 'https://github.com'
     name: 性能测试
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vitest run tests/performance --reporter=json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: performance-test-report
@@ -129,13 +137,15 @@ jobs:
           if-no-files-found: ignore
 
   test-security:
+    # vite 8（rolldown）原生二进制需 AVX2，NAS N5095 无 AVX → SIGILL；只在 GitHub 侧跑
+    if: github.server_url == 'https://github.com'
     name: 安全测试
     runs-on: ubuntu-latest
     needs: lint-and-typecheck
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
@@ -149,8 +159,9 @@ jobs:
           command: test
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN || '' }}
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && github.server_url == 'https://github.com'
+
         with:
           name: security-test-report
           path: |
@@ -160,6 +171,8 @@ jobs:
           if-no-files-found: ignore
 
   generate-status:
+    # 状态报告 job 自带重跑测试（vite8/rolldown 在 NAS SIGILL）：只在 GitHub 侧
+    if: github.server_url == 'https://github.com'
     name: 生成状态报告
     runs-on: ubuntu-latest
     needs:
@@ -174,22 +187,22 @@ jobs:
       ]
     if: always()
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22.13.0"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsx scripts/generate-ci-status.ts
       - run: pnpm exec tsx scripts/generate-test-report.ts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: ci-status-report
           path: ci-status-report.json
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: test-report
           path: test-reports/test-report.json
